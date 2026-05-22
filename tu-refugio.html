@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tu Refugio - Apoyo Emocional</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #FFE5B4 0%, #FFB6D9 50%, #B4E7FF 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 900px;
+            height: 90vh;
+            background: white;
+            border-radius: 25px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #FFE87C 0%, #FFB6D9 50%, #A8D8FF 100%);
+            color: #2C3E50;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .logo {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 3px solid white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .header-text h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+            font-weight: 700;
+            color: #2C3E50;
+        }
+
+        .header-text p {
+            font-size: 14px;
+            color: #34495E;
+        }
+
+        .chat-container {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #F8F9FA;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            display: flex;
+            gap: 10px;
+            animation: fadeIn 0.4s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.bot {
+            justify-content: flex-start;
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .message-bubble {
+            max-width: 70%;
+            padding: 14px 20px;
+            border-radius: 20px;
+            word-wrap: break-word;
+            line-height: 1.6;
+            font-size: 15px;
+        }
+
+        .message.bot .message-bubble {
+            background: white;
+            color: #2C3E50;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            border: 1px solid #E8E8E8;
+        }
+
+        .message.user .message-bubble {
+            background: linear-gradient(135deg, #FFE87C 0%, #FFB6D9 100%);
+            color: #2C3E50;
+            font-weight: 500;
+        }
+
+        .avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .bot .avatar {
+            background: white;
+            border: 2px solid #FFE87C;
+        }
+
+        .bot .avatar img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .user .avatar {
+            background: linear-gradient(135deg, #B4E7FF 0%, #A8D8FF 100%);
+        }
+
+        .input-container {
+            padding: 20px;
+            background: white;
+            border-top: 2px solid #F0F0F0;
+            display: flex;
+            gap: 12px;
+        }
+
+        #messageInput {
+            flex: 1;
+            padding: 14px 20px;
+            border: 2px solid #E8E8E8;
+            border-radius: 25px;
+            font-size: 15px;
+            outline: none;
+            transition: all 0.3s;
+            background: #F8F9FA;
+        }
+
+        #messageInput:focus {
+            border-color: #FFB6D9;
+            background: white;
+        }
+
+        #sendButton {
+            padding: 14px 32px;
+            background: linear-gradient(135deg, #FFE87C 0%, #FFB6D9 100%);
+            color: #2C3E50;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 700;
+            transition: all 0.3s;
+            box-shadow: 0 4px 12px rgba(255, 182, 217, 0.3);
+        }
+
+        #sendButton:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 182, 217, 0.5);
+        }
+
+        #sendButton:active {
+            transform: translateY(0);
+        }
+
+        .typing-indicator {
+            display: none;
+            align-items: center;
+            gap: 6px;
+            padding: 14px 20px;
+        }
+
+        .typing-indicator.active {
+            display: flex;
+        }
+
+        .typing-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #FFB6D9;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-12px);
+            }
+        }
+
+        .welcome-message {
+            text-align: center;
+            padding: 50px 20px;
+            color: #5A6C7D;
+        }
+
+        .welcome-message h2 {
+            color: #FFB6D9;
+            margin-bottom: 18px;
+            font-size: 26px;
+            font-weight: 700;
+        }
+
+        .welcome-message p {
+            font-size: 16px;
+            line-height: 1.8;
+            margin-bottom: 10px;
+        }
+
+        .welcome-emoji {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #F1F1F1;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #FFB6D9;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #FF9EC7;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                width: 100%;
+                height: 100vh;
+                border-radius: 0;
+            }
+
+            .header {
+                padding: 20px;
+            }
+
+            .header-text h1 {
+                font-size: 22px;
+            }
+
+            .logo {
+                width: 50px;
+                height: 50px;
+            }
+
+            .message-bubble {
+                max-width: 85%;
+            }
+
+            .input-container {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">
+                <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCABaAFoDASIAAhEBAxEB/8QAHAAAAgIDAQEAAAAAAAAAAAAABQYDBAECBwAI/8QAQRAAAQMDAgQDBgQEAwcFAAAAAQIDBAAFESExBhJBURMiYQcUcYGRoSMyscEzQoLRJFLwFRYXNENy4SU0Rgd..." alt="Logo Tu Refugio" id="logoImg">
+            </div>
+            <div class="header-text">
+                <h1>Tu Refugio 🌸</h1>
+                <p>Estoy aquí para escucharte y apoyarte</p>
+            </div>
+        </div>
+
+        <div class="chat-container" id="chatContainer">
+            <div class="welcome-message">
+                <div class="welcome-emoji">😊</div>
+                <h2>Bienvenido a Tu Refugio</h2>
+                <p>Este es un espacio seguro donde puedes compartir tus sentimientos y pensamientos.</p>
+                <p>Estoy aquí para escucharte sin juzgarte.</p>
+                <p style="margin-top: 20px; font-size: 14px; color: #999;">💜 Puedes hablar sobre lo que sientas</p>
+            </div>
+        </div>
+
+        <div class="input-container">
+            <input type="text" id="messageInput" placeholder="Escribe tu mensaje aquí..." autocomplete="off">
+            <button id="sendButton">Enviar ✨</button>
+        </div>
+    </div>
+
+    <script>
+        const chatContainer = document.getElementById('chatContainer');
+        const messageInput = document.getElementById('messageInput');
+        const sendButton = document.getElementById('sendButton');
+
+        // Cargar la imagen del logo subida
+        const logoImg = document.getElementById('logoImg');
+        logoImg.src = '/mnt/user-data/uploads/tu_refugio_.jpeg';
+
+        const responses = {
+            saludos: [
+                "¡Hola! 😊 Me alegra mucho verte por aquí. ¿Cómo te sientes hoy?",
+                "¡Hola! Bienvenido/a a Tu Refugio. Estoy aquí para escucharte. ¿Qué te trae por aquí?",
+                "¡Hola! Es bueno que hayas llegado. ¿Cómo ha sido tu día? 🌟"
+            ],
+            tristeza: [
+                "Lamento mucho que te sientas así. Es completamente válido sentirse triste. ¿Quieres contarme qué te ha llevado a sentirte de esta manera? 💙",
+                "Entiendo que estés pasando por un momento difícil. La tristeza es una emoción natural y está bien sentirla. Estoy aquí para ti. ¿Hay algo específico que te esté afectando?",
+                "Siento que estés triste. Recuerda que está bien no estar bien a veces. ¿Te gustaría hablar sobre lo que sientes? 🤗"
+            ],
+            ansiedad: [
+                "La ansiedad puede ser muy abrumadora. 😔 Primero, intenta respirar profundamente: inhala por 4 segundos, mantén por 4, exhala por 4. ¿Qué es lo que más te preocupa ahora?",
+                "Entiendo que te sientas ansioso/a. Estás en un lugar seguro aquí. ¿Puedes identificar qué está causando tu ansiedad? Vamos a trabajarlo juntos.",
+                "La ansiedad es difícil de manejar, pero no estás solo/a. Vamos a tomar esto paso a paso. ¿Qué pensamientos están pasando por tu mente? 💚"
+            ],
+            estres: [
+                "El estrés puede ser agotador. 😓 Es importante que te des un momento para ti mismo/a. ¿Qué cosas te están generando más presión últimamente?",
+                "Parece que tienes mucho en tu mente. ¿Has podido tomar algún descanso hoy? A veces un pequeño respiro puede ayudar muchísimo. 🌿",
+                "El estrés afecta a todos. Recuerda que no tienes que cargar con todo tú solo/a. ¿Hay algo que puedas delegar o posponer?"
+            ],
+            soledad: [
+                "La soledad puede doler profundamente. 💔 Quiero que sepas que aunque te sientas solo/a, yo estoy aquí contigo ahora. ¿Cuánto tiempo has estado sintiéndote así?",
+                "Sentirse solo/a es una de las emociones más difíciles. No estás solo/a en sentirte así. ¿Hay alguien en tu vida con quien te gustaría reconectar?",
+                "La soledad puede ser pesada, pero dar el primer paso para hablar, como lo has hecho ahora, es muy valiente. ¿Qué te haría sentir más acompañado/a? 🤝"
+            ],
+            enojo: [
+                "Es válido sentirse enojado/a. El enojo suele ser una señal de que algo importante para ti no está siendo respetado. ¿Qué situación te ha hecho sentir así? 😤",
+                "Entiendo tu frustración. Antes de reaccionar, respira hondo. ¿Puedes contarme qué pasó? Hablarlo puede ayudar.",
+                "El enojo es una emoción natural. Lo importante es cómo lo manejamos. ¿Has podido expresar lo que sientes a la persona involucrada? 🗣️"
+            ],
+            miedo: [
+                "El miedo es una respuesta natural de protección. ¿Qué es lo que más te asusta en este momento? A veces ponerle nombre al miedo lo hace menos aterrador. 🛡️",
+                "Entiendo que tengas miedo. Es una emoción muy humana. ¿Quieres contarme qué te preocupa? Juntos podemos explorar esos temores.",
+                "Tener miedo no te hace débil, te hace humano. ¿Hay algo específico que te esté causando estos sentimientos? 💪"
+            ],
+            agradecimiento: [
+                "Me alegra mucho haber podido ayudarte. ✨ Recuerda que siempre puedes volver aquí cuando lo necesites. 💜",
+                "No hay de qué. Cuidar de tu salud emocional es muy importante. Estoy aquí siempre que me necesites. 🌸",
+                "Es un placer poder estar aquí para ti. Eres muy valiente por buscar apoyo. 🌟"
+            ],
+            motivacion: [
+                "Sé que las cosas pueden parecer difíciles ahora, pero ya has superado el 100% de tus días más difíciles hasta ahora. Eres más fuerte de lo que crees. 💪✨",
+                "Cada día es una nueva oportunidad. No importa cuántas veces caigas, lo importante es que sigas levantándote. Yo creo en ti. 🌅",
+                "Recuerda: los momentos difíciles no duran para siempre, pero las personas fuertes sí. Tú eres una de esas personas fuertes. 🦋"
+            ],
+            felicidad: [
+                "¡Qué alegría escuchar eso! 🎉 Me encanta que estés teniendo un buen momento. ¿Qué te ha hecho sentir tan bien?",
+                "¡Eso es maravilloso! 😊 La felicidad es contagiosa. Cuéntame más sobre lo que te hace feliz.",
+                "¡Me alegro mucho por ti! 🌟 Disfruta ese sentimiento y guárdalo en tu corazón para los días difíciles."
+            ],
+            default: [
+                "Entiendo. Cuéntame más sobre eso. Estoy aquí para escucharte. 👂",
+                "Gracias por compartir eso conmigo. ¿Cómo te hace sentir?",
+                "Te escucho. ¿Hay algo más que quieras contarme sobre esto? 💬",
+                "Eso suena importante para ti. ¿Quieres profundizar más en ello?",
+                "Estoy aquí contigo. ¿Qué más pasa por tu mente? 🌈"
+            ]
+        };
+
+        function detectEmotion(message) {
+            const msg = message.toLowerCase();
+            
+            if (msg.match(/hola|buenos días|buenas tardes|buenas noches|hey|saludos|qué tal/i)) {
+                return 'saludos';
+            }
+            if (msg.match(/triste|tristeza|deprimido|deprimida|llorar|lloro|mal|horrible|desanimado|desanimada/i)) {
+                return 'tristeza';
+            }
+            if (msg.match(/ansiedad|ansioso|ansiosa|nervioso|nerviosa|preocupado|preocupada|pánico|angustia|inquieto|inquieta/i)) {
+                return 'ansiedad';
+            }
+            if (msg.match(/estrés|estresado|estresada|agobiado|agobiada|presión|abrumado|abrumada|sobrecarga/i)) {
+                return 'estres';
+            }
+            if (msg.match(/solo|sola|soledad|aislado|aislada|nadie|abandonado|abandonada|incomprendido|incomprendida/i)) {
+                return 'soledad';
+            }
+            if (msg.match(/enojado|enojada|enojo|enfadado|enfadada|rabia|ira|molesto|molesta|furioso|furiosa|frustrado|frustrada/i)) {
+                return 'enojo';
+            }
+            if (msg.match(/miedo|asustado|asustada|temor|aterrado|aterrada|pánico|nervios/i)) {
+                return 'miedo';
+            }
+            if (msg.match(/gracias|agradezco|agradecido|agradecida|aprecio|gracias por/i)) {
+                return 'agradecimiento';
+            }
+            if (msg.match(/motivación|motivarme|ánimo|ánimos|fuerzas|ayuda|puedo hacerlo|necesito apoyo/i)) {
+                return 'motivacion';
+            }
+            if (msg.match(/feliz|alegre|contento|contenta|bien|genial|excelente|maravilloso|emocionado|emocionada/i)) {
+                return 'felicidad';
+            }
+            
+            return 'default';
+        }
+
+        function getRandomResponse(emotion) {
+            const emotionResponses = responses[emotion] || responses.default;
+            return emotionResponses[Math.floor(Math.random() * emotionResponses.length)];
+        }
+
+        function addMessage(text, isUser) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user' : 'bot'}`;
+            
+            const avatar = document.createElement('div');
+            avatar.className = 'avatar';
+            
+            if (isUser) {
+                avatar.textContent = '👤';
+            } else {
+                const avatarImg = document.createElement('img');
+                avatarImg.src = '/mnt/user-data/uploads/tu_refugio_.jpeg';
+                avatarImg.alt = 'Bot';
+                avatar.appendChild(avatarImg);
+            }
+            
+            const bubble = document.createElement('div');
+            bubble.className = 'message-bubble';
+            bubble.textContent = text;
+            
+            if (isUser) {
+                messageDiv.appendChild(bubble);
+                messageDiv.appendChild(avatar);
+            } else {
+                messageDiv.appendChild(avatar);
+                messageDiv.appendChild(bubble);
+            }
+            
+            chatContainer.appendChild(messageDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message bot';
+            typingDiv.id = 'typingIndicator';
+            
+            const avatar = document.createElement('div');
+            avatar.className = 'avatar';
+            const avatarImg = document.createElement('img');
+            avatarImg.src = '/mnt/user-data/uploads/tu_refugio_.jpeg';
+            avatarImg.alt = 'Bot';
+            avatar.appendChild(avatarImg);
+            
+            const typingBubble = document.createElement('div');
+            typingBubble.className = 'message-bubble typing-indicator active';
+            
+            for (let i = 0; i < 3; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'typing-dot';
+                typingBubble.appendChild(dot);
+            }
+            
+            typingDiv.appendChild(avatar);
+            typingDiv.appendChild(typingBubble);
+            chatContainer.appendChild(typingDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function removeTypingIndicator() {
+            const typingIndicator = document.getElementById('typingIndicator');
+            if (typingIndicator) {
+                typingIndicator.remove();
+            }
+        }
+
+        function sendMessage() {
+            const message = messageInput.value.trim();
+            
+            if (message === '') return;
+            
+            addMessage(message, true);
+            messageInput.value = '';
+            
+            showTypingIndicator();
+            
+            setTimeout(() => {
+                removeTypingIndicator();
+                const emotion = detectEmotion(message);
+                const response = getRandomResponse(emotion);
+                addMessage(response, false);
+            }, 1500 + Math.random() * 1000);
+        }
+
+        sendButton.addEventListener('click', sendMessage);
+        
+        messageInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        // Mensaje inicial del bot
+        setTimeout(() => {
+            addMessage("Hola, bienvenido/a a Tu Refugio. 🌸 Este es un espacio seguro donde puedes expresar lo que sientes. ¿Cómo estás hoy?", false);
+        }, 1000);
+    </script>
+</body>
+</html>
